@@ -150,6 +150,37 @@ ignore = [
   "RUSTSEC-2026-0581",
   # RUSTSEC-2026-0582: IndexMap::insert broken invariant at u16::MAX.
   "RUSTSEC-2026-0582",
+  # RUSTSEC-2026-0620: `curve25519-dalek` 4.1.3 scalar-multiplication
+  # arithmetic bug in the AVX-512 backend (advisory range 1.1.0-5.0.0;
+  # patched only in 5.1.0). The patch is not a version bump for this tree:
+  # the crate arrives through `ed25519-dalek 2.2.0` (fapico2-fido's `host`
+  # feature) and `x25519-dalek 2.0.1` (fapico2-openpgp dev-dependencies),
+  # both of which require `curve25519-dalek ^4`. Reaching 5.1.0 means
+  # `ed25519-dalek 3` / `x25519-dalek 3` and their new `ed25519`,
+  # `signature`, `sha2` and `rand_core` generations — a cross-generation
+  # dependency migration, not a CI change.
+  #
+  # The exposure is nil in every build this tree produces, by construction:
+  #
+  # * The crate is HOST/DEV only. `ed25519-dalek` is enabled by
+  #   `fapico2-fido/host`, and the shipping build
+  #   (`cargo build -p fapico2-firmware`, default features = ["device"],
+  #   which selects `fapico2-fido/device`) never enables that feature:
+  #   `cargo tree --target thumbv8m.main-none-eabi -i curve25519-dalek`
+  #   matches no package. It is not linked into the RP2350 image.
+  # * The advisory covers ONLY the AVX-512 backend. On 4.0.0-4.1.3 that
+  #   backend requires nightly plus a runtime `avx512ifma`/`avx512vl` CPU;
+  #   this repository pins `channel = "1.99.0"` in `rust-toolchain.toml` and
+  #   every lane (device, host, clippy) builds on stable, which is also the
+  #   advisory's own workaround for this line ("compile on stable").
+  #
+  # Do not widen this entry into "the dalek stack is unreviewed": the two
+  # crates remain ordinary cargo-vet exemptions with their own reasons
+  # (`supply-chain/exemption-reasons.toml`).
+  #
+  # RUSTSEC-2026-0620, restated beside the id because check_supply_chain.py's
+  # S6 reads only the last fourteen comment lines above the string.
+  "RUSTSEC-2026-0620",
 ]
 
 # ---------------------------------------------------------------------------

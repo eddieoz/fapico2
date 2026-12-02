@@ -132,18 +132,31 @@ left stale is re-measured — the demand did not move). Shipping UF2
 **3,400 blocks**, sha256 `9b7000a3aceea7d8492618cb7f4485ac1b85a324d13166781652209cb11c379b`.
 `check_boot_chain.py` worst call chain **93,572 ≤ 98,304 B** (unchanged).
 
+**Date: 2026-12-02 (v0.7.2 — the boot-entropy path and the retail first-boot fix).**
+
+`text` 902,392 → **902,728 B (+336)**: the boot-entropy series — US-1927's
+TRNG configuration/budget triple, US-1928's progress burst, US-1929's
+never-park freshness split, US-1931's factory-zero OTP row arm, US-1932's
+permanent-refusal park and US-1935's record-site park (halt sites 23 → 25) —
+plus the v0.7.2 version string. Berkeley `.bss` 401,892 → **401,908 B
+(+16)**. Task arena demand **14,408 B** (the series' accumulated task
+futures, +8 B over v0.7.0; the stale stamp's sanctioned re-measurement did
+not move it). Shipping UF2 **3,402 blocks**, sha256
+`b32185970a0f3dec9343b0e9ec5b7eb6a8d1b0d2c5c78cdee06c51868296932c`.
+`check_boot_chain.py` worst call chain **93,572 ≤ 98,304 B** (unchanged).
+
 <!-- BEGIN measured ELF sections (check_size_report.py) -->
 | section | bytes | addr | in RAM? |
 |---|---:|---:|:---:|
 | `.secure_partition` | 32,768 | `0x103f0000` | **no** — NOLOAD flash address space |
 | `.vector_table` | 276 | `0x10000000` | no (flash) |
 | `.start_block` | 20 | `0x10000114` | no (flash) |
-| `.text` | 834,048 | `0x10000200` | no (flash) |
-| `.rodata` | 20,980 | `0x100cbc00` | no (flash) |
+| `.text` | 834,392 | `0x10000200` | no (flash) |
+| `.rodata` | 20,972 | `0x100cbd58` | no (flash) |
 | `.data` | 14,300 | `0x20000000` | **yes** — initialized, copied from flash by crt0 |
-| `.gnu.sgstubs` | 0 | `0x100d45e0` | non-alloc, not in Berkeley `text` |
-| `.bss` | 400,868 | `0x200037e0` | **yes** — zeroed by crt0 |
-| `.uninit` | 1,024 | `0x200655c4` | yes |
+| `.gnu.sgstubs` | 0 | `0x100d4740` | non-alloc, not in Berkeley `text` |
+| `.bss` | 400,884 | `0x200037e0` | **yes** — zeroed by crt0 |
+| `.uninit` | 1,024 | `0x200655d4` | yes |
 | `.defmt` | 42 | `0x00000000` | non-alloc, not in Berkeley `text` |
 | `.comment` | 228 | `0x00000000` | non-alloc, not in Berkeley `text` |
 | `.ARM.attributes` | 50 | `0x00000000` | non-alloc, not in Berkeley `text` |
@@ -163,9 +176,9 @@ after: +332 B, which is `CounterWindow` exactly, and the +336 in Berkeley
 of which moved.
 
 <!-- BEGIN measured ELF summary (check_size_report.py) -->
-**Rust device `text` = 902,392 B** · **`.data` = 14,300 B** · **`.bss` = 401,892 B** · **`.uninit` = 1,024 B**
+**Rust device `text` = 902,728 B** · **`.data` = 14,300 B** · **`.bss` = 401,908 B** · **`.uninit` = 1,024 B**
 
-**RAM statics = 416,192 B** (416,196 B address-to-address: `__sheap` `0x200659c4` − RAM origin `0x20000000`). `_stack_start` `0x20082000`, `_stack_end` `0x200659c4` → **main stack zone = 116,284 B** of 532,480 B of SRAM.
+**RAM statics = 416,208 B** (416,212 B address-to-address: `__sheap` `0x200659d4` − RAM origin `0x20000000`). `_stack_start` `0x20082000`, `_stack_end` `0x200659d4` → **main stack zone = 116,268 B** of 532,480 B of SRAM.
 
 `bss + stack zone + .data = 532,476 B` against 532,480 B of RAM, leaving 4 B of alignment slack: **there is no unallocated SRAM.** Every byte is a static or the stack, so the only thing that catches a regression is the linker refusing to place `.bss` — and the ceiling that turns that from a link error into a dark board is the one this gate enforces.
 <!-- END measured ELF summary -->

@@ -402,11 +402,34 @@ _B_SIZE_REPORT = Break(
 
 _B_RNG_PATH = Break(
     "firmware/src/main.rs",
-    "    let mut trng = Rp2350Trng::from_peri(p.TRNG, TrngIrqs, Config::default());",
-    "    let mut trng = Rp2350Trng::from_peri(p.TRNG, TrngIrqs, Config::default());\n"
+    "    #[cfg_attr(\n"
+    "        not(any(feature = \"dbg-log\", feature = \"apdu-trace\")),\n"
+    "        allow(unused_mut, unused_variables)\n"
+    "    )]\n"
+    "    let mut trng = Rp2350Trng::from_peri(\n",
+    "    #[cfg_attr(\n"
+    "        not(any(feature = \"dbg-log\", feature = \"apdu-trace\")),\n"
+    "        allow(unused_mut, unused_variables)\n"
+    "    )]\n"
     "    // US-1041 nominated break: a second raw peripheral handle in the one\n"
-    "    // file the allowlist counts to exactly one.\n"
-    "    let _extra_bypass = Rp2350Trng::from_peri(p.TRNG, TrngIrqs, Config::default());",
+    "    // file the allowlist counts to exactly one. The construction config is\n"
+    "    // spelled the same way as the real call, so check_rng_path.py's\n"
+    "    // CONFIG-PIN is satisfied and the per-flag count cap is the arm that\n"
+    "    // fires.\n"
+    "    let _extra_bypass = Rp2350Trng::from_peri(\n"
+    "        unsafe { p.TRNG.clone_unchecked() },\n"
+    "        TrngIrqs,\n"
+    "        {\n"
+    "            let mut cfg = Config::default();\n"
+    "            cfg.sample_count = TrngConfig::default().sample_cnt1;\n"
+    "            cfg\n"
+    "        },\n"
+    "    );\n"
+    "    #[cfg_attr(\n"
+    "        not(any(feature = \"dbg-log\", feature = \"apdu-trace\")),\n"
+    "        allow(unused_mut, unused_variables)\n"
+    "    )]\n"
+    "    let mut trng = Rp2350Trng::from_peri(\n",
     "a second `Rp2350Trng::from_peri` in firmware/src/main.rs — one caller past "
     "the per-flag count cap, so a site holding an unbounded peripheral draw "
     "reaches production beside the single legitimate bootstrap handle. This is "
@@ -414,7 +437,14 @@ _B_RNG_PATH = Break(
     "exist for, and a bare file+flag allowlist would have scored it green "
     "(US-1005). The cap was 2 until D-10 closed; the break is the same edit "
     "either way, because what it has to beat is 'one past the cap', not a "
-    "particular number.",
+    "particular number.\n"
+    "\n"
+    "    RE-NOMINATED 2026-12-02. US-1933 moved the construction onto a "
+    "multi-line call (the tuned `sample_count` rides a block expression), so "
+    "the previous one-line anchor matched nothing and the harness reported "
+    "HARNESS-ERROR before any gate ran. The anchor is now the attribute plus "
+    "the opening line, which is also what keeps the bypass from inheriting "
+    "the real call's `cfg_attr`; the nominated defect is unchanged.",
 )
 
 _B_ERASE_BUDGET = Break(

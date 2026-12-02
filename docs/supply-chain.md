@@ -80,7 +80,7 @@ that this stays a printed fact rather than an absence.
 
 ## Accepted advisories (deny.toml)
 
-Six RustSec advisories are accepted rather than fixed, each with a stated
+Seventeen RustSec advisories are accepted rather than fixed, each with a stated
 reason in `deny.toml` and checked by the gate:
 
 | id | crate | why accepted |
@@ -91,6 +91,8 @@ reason in `deny.toml` and checked by the gate:
 | RUSTSEC-2026-0110 | `bare-metal` | Deprecated, via `cortex-m -> embassy-rp`. Embassy 0.10 has not moved off it. |
 | RUSTSEC-2024-0436 | `paste` | Unmaintained, via `pio -> embassy-rp`. Archived. |
 | RUSTSEC-2026-0173 | `proc-macro-error2` | Unmaintained, via `pio -> embassy-rp`. Build-time only; also Mozilla-audited. |
+| RUSTSEC-2026-0387 | `crypto-bigint` 0.2.5 / 0.5.5 | Constant-time branches (subtraction, zero counting, division, Montgomery multiplication); fixed upstream only in 0.7.6+, which the 0.7 line in the lock already is. The two older majors ride `der 0.4` / `elliptic-curve 0.10` and `elliptic-curve 0.13`; moving either is a cross-generation dependency migration. |
+| RUSTSEC-2026-0620 | `curve25519-dalek` 4.1.3 | **Vulnerability**, but only in the AVX-512 backend. **Host/dev-only**: `ed25519-dalek 2.2.0` (`fapico2-fido/host`) and `x25519-dalek 2.0.1` (openpgp dev-deps); the shipping `--features device` build does not contain the crate. On 4.1.3 the AVX-512 backend needs nightly, and the tree pins stable 1.99.0. The patch (5.1.0) is reachable only through `ed25519-dalek 3` / `x25519-dalek 3`, a cross-generation migration. |
 | RUSTSEC-2026-0574 | `heapless` 0.8.0 | Unsound: `FindMutView::pop` use-after-free. Fixes only in heapless ≥ 0.9.4, which the graph cannot take (`embassy-rp` pins 0.8). The tree's own usage is `heapless::Vec` exclusively; the named types sit in embassy/heapless internals. Published 2026-11 — the advisory DB grew, the locked graph did not. |
 | RUSTSEC-2026-0575 | `heapless` 0.8.0 | Unsound: `Spsc::peek` Relaxed-instead-of-Acquire ordering. Same crate and fix-bound as 0574 above. |
 | RUSTSEC-2026-0576 | `heapless` 0.8.0 | Unsound: `IndexMap::truncate` inconsistent state. Same crate and fix-bound as 0574 above. |
